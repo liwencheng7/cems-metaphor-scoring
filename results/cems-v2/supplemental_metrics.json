@@ -1,0 +1,382 @@
+{
+  "baseline": {
+    "cogmed": {
+      "n": 671,
+      "scores": {
+        "ordinal_expectation_isotonic": {
+          "mae": 0.29397427104453894,
+          "rmse": 0.3905306510974151,
+          "pearson": 0.6676258345765722,
+          "spearman": 0.6410000950152688,
+          "qwk": 0.4130248821193737
+        },
+        "cems_v2": {
+          "mae": 0.25355971532474963,
+          "rmse": 0.3316529476685228,
+          "pearson": 0.7997096458955956,
+          "spearman": 0.7678592130286478,
+          "qwk": 0.6316025270365548
+        },
+        "cached_gated_joint": {
+          "mae": 0.24858076765079878,
+          "rmse": 0.32963694019076556,
+          "pearson": 0.8037957282037962,
+          "spearman": 0.7666493054631534,
+          "qwk": 0.6314467184721829
+        },
+        "fixed_ordinal_encoder_without_knn": {
+          "mae": 0.26770952477173193,
+          "rmse": 0.34743080479315375,
+          "pearson": 0.7809892683747873,
+          "spearman": 0.73905548015942,
+          "qwk": 0.6110486328708034
+        }
+      },
+      "vs_single_qwen_isotonic": {
+        "cems_v2": {
+          "delta_mae_ci95": [
+            -0.05061568284923634,
+            -0.030507489422107174
+          ],
+          "delta_spearman_ci95": [
+            0.1051722637678463,
+            0.15020538188759175
+          ],
+          "rank_resamples_defined": 2000
+        },
+        "cached_gated_joint": {
+          "delta_mae_ci95": [
+            -0.05620589010963135,
+            -0.034878824580633835
+          ],
+          "delta_spearman_ci95": [
+            0.10198567182544567,
+            0.15120518466501448
+          ],
+          "rank_resamples_defined": 2000
+        },
+        "fixed_ordinal_encoder_without_knn": {
+          "delta_mae_ci95": [
+            -0.03620869044560993,
+            -0.016319041302579662
+          ],
+          "delta_spearman_ci95": [
+            0.07481055658318511,
+            0.12170161018814687
+          ],
+          "rank_resamples_defined": 2000
+        }
+      }
+    },
+    "wang": {
+      "n": 356,
+      "scores": {
+        "ordinal_expectation_isotonic": {
+          "mae": 0.5142923692759186,
+          "rmse": 0.6950846854722784,
+          "pearson": 0.8426004532593705,
+          "spearman": 0.7543218112062856,
+          "qwk": 0.8074441326174578
+        },
+        "cems_v2": {
+          "mae": 0.5406787363067816,
+          "rmse": 0.7024825248674631,
+          "pearson": 0.8360472171030408,
+          "spearman": 0.7550943818749721,
+          "qwk": 0.8046646090387141
+        },
+        "cached_gated_joint": {
+          "mae": 0.5153893118759588,
+          "rmse": 0.6780973814688392,
+          "pearson": 0.8478334287511972,
+          "spearman": 0.761265640699301,
+          "qwk": 0.8131048728169475
+        },
+        "fixed_ordinal_encoder_without_knn": {
+          "mae": 0.5542496670916423,
+          "rmse": 0.710861506684939,
+          "pearson": 0.830626994328726,
+          "spearman": 0.7598303812460115,
+          "qwk": 0.7931157817781846
+        }
+      },
+      "vs_single_qwen_isotonic": {
+        "cems_v2": {
+          "delta_mae_ci95": [
+            0.00569381725054822,
+            0.04859152172396742
+          ],
+          "delta_spearman_ci95": [
+            -0.023235675718821323,
+            0.023718198261409484
+          ],
+          "rank_resamples_defined": 2000
+        },
+        "cached_gated_joint": {
+          "delta_mae_ci95": [
+            -0.020567760727232494,
+            0.02198701208168415
+          ],
+          "delta_spearman_ci95": [
+            -0.01813264870200828,
+            0.030574831254903095
+          ],
+          "rank_resamples_defined": 2000
+        },
+        "fixed_ordinal_encoder_without_knn": {
+          "delta_mae_ci95": [
+            0.01837762719185492,
+            0.062473227055035954
+          ],
+          "delta_spearman_ci95": [
+            -0.01712790976162229,
+            0.027970623745221385
+          ],
+          "rank_resamples_defined": 2000
+        }
+      }
+    },
+    "wang_novel": {
+      "n": 119,
+      "scores": {
+        "ordinal_expectation_isotonic": {
+          "mae": 0.5446241348200712,
+          "rmse": 0.7234944639285645,
+          "pearson": 0.1674295329531952,
+          "spearman": 0.17369776605332712,
+          "qwk": 0.1539214653251243
+        },
+        "cems_v2": {
+          "mae": 0.5439219021877428,
+          "rmse": 0.699485270573034,
+          "pearson": 0.2315588086363647,
+          "spearman": 0.2094544137196125,
+          "qwk": 0.15922018045750397
+        },
+        "cached_gated_joint": {
+          "mae": 0.5497529459579081,
+          "rmse": 0.707920462526987,
+          "pearson": 0.18154358718388056,
+          "spearman": 0.16935007029012628,
+          "qwk": 0.17105935547931392
+        },
+        "fixed_ordinal_encoder_without_knn": {
+          "mae": 0.5364565343550775,
+          "rmse": 0.6902867451531417,
+          "pearson": 0.2671746492357309,
+          "spearman": 0.21864492067114885,
+          "qwk": 0.20535407972112743
+        }
+      },
+      "vs_single_qwen_isotonic": {
+        "cems_v2": {
+          "delta_mae_ci95": [
+            -0.04548513287817977,
+            0.04134900807651172
+          ],
+          "delta_spearman_ci95": [
+            -0.07493962670174234,
+            0.14249063675836018
+          ],
+          "rank_resamples_defined": 2000
+        },
+        "cached_gated_joint": {
+          "delta_mae_ci95": [
+            -0.03244181025241456,
+            0.04156061933489517
+          ],
+          "delta_spearman_ci95": [
+            -0.10541751638614559,
+            0.095195211569168
+          ],
+          "rank_resamples_defined": 2000
+        },
+        "fixed_ordinal_encoder_without_knn": {
+          "delta_mae_ci95": [
+            -0.05020750566980224,
+            0.0336446924348609
+          ],
+          "delta_spearman_ci95": [
+            -0.06522966419404112,
+            0.15578597471168643
+          ],
+          "rank_resamples_defined": 2000
+        }
+      }
+    }
+  },
+  "within_fold_novel_pair_order": [
+    {
+      "gap": [
+        0,
+        0.25
+      ],
+      "pairs_per_trait": {
+        "familiarity": 308,
+        "meaningfulness": 179,
+        "figurativeness": 595
+      },
+      "trait_accuracy": {
+        "cems_v1": [
+          0.4902597402597403,
+          0.49162011173184356,
+          0.4756302521008403
+        ],
+        "ordinal_expectation_isotonic": [
+          0.5016233766233766,
+          0.4553072625698324,
+          0.5033613445378151
+        ],
+        "cems_v2": [
+          0.487012987012987,
+          0.553072625698324,
+          0.5378151260504201
+        ],
+        "fixed_ordinal_encoder_without_knn": [
+          0.4837662337662338,
+          0.5754189944134078,
+          0.5210084033613446
+        ]
+      },
+      "macro_accuracy": {
+        "cems_v1": 0.48583670136414137,
+        "ordinal_expectation_isotonic": 0.4867639945770081,
+        "cems_v2": 0.525966912920577,
+        "fixed_ordinal_encoder_without_knn": 0.526731210513662
+      },
+      "full_fusion_difference_ci95": {
+        "cems_v1": [
+          -0.03315652843553741,
+          0.11292853620663611
+        ],
+        "ordinal_expectation_isotonic": [
+          -0.026240727532604112,
+          0.10937892463686656
+        ]
+      }
+    },
+    {
+      "gap": [
+        0.25,
+        0.5
+      ],
+      "pairs_per_trait": {
+        "familiarity": 298,
+        "meaningfulness": 210,
+        "figurativeness": 316
+      },
+      "trait_accuracy": {
+        "cems_v1": [
+          0.5838926174496645,
+          0.48095238095238096,
+          0.41139240506329117
+        ],
+        "ordinal_expectation_isotonic": [
+          0.6073825503355704,
+          0.5119047619047619,
+          0.48575949367088606
+        ],
+        "cems_v2": [
+          0.5738255033557047,
+          0.48095238095238096,
+          0.509493670886076
+        ],
+        "fixed_ordinal_encoder_without_knn": [
+          0.5838926174496645,
+          0.5285714285714286,
+          0.5284810126582279
+        ]
+      },
+      "macro_accuracy": {
+        "cems_v1": 0.4920791344884455,
+        "ordinal_expectation_isotonic": 0.5350156019704061,
+        "cems_v2": 0.5214238517313873,
+        "fixed_ordinal_encoder_without_knn": 0.5469816862264403
+      },
+      "full_fusion_difference_ci95": {
+        "cems_v1": [
+          -0.05098793944417795,
+          0.10963316897574124
+        ],
+        "ordinal_expectation_isotonic": [
+          -0.07695848597601783,
+          0.05277552004134032
+        ]
+      }
+    },
+    {
+      "gap": [
+        0.5,
+        null
+      ],
+      "pairs_per_trait": {
+        "familiarity": 736,
+        "meaningfulness": 958,
+        "figurativeness": 427
+      },
+      "trait_accuracy": {
+        "cems_v1": [
+          0.5869565217391305,
+          0.6263048016701461,
+          0.4168618266978923
+        ],
+        "ordinal_expectation_isotonic": [
+          0.6542119565217391,
+          0.6508350730688935,
+          0.4847775175644028
+        ],
+        "cems_v2": [
+          0.6331521739130435,
+          0.6367432150313153,
+          0.6440281030444965
+        ],
+        "fixed_ordinal_encoder_without_knn": [
+          0.6644021739130435,
+          0.6482254697286013,
+          0.6510538641686182
+        ]
+      },
+      "macro_accuracy": {
+        "cems_v1": 0.5433743833690563,
+        "ordinal_expectation_isotonic": 0.5966081823850118,
+        "cems_v2": 0.6379744973296184,
+        "fixed_ordinal_encoder_without_knn": 0.654560502603421
+      },
+      "full_fusion_difference_ci95": {
+        "cems_v1": [
+          0.012421190553808347,
+          0.17623606253801372
+        ],
+        "ordinal_expectation_isotonic": [
+          -0.033311157865701595,
+          0.11688979131203125
+        ]
+      }
+    }
+  ],
+  "target_20shot": {
+    "ordinal_expectation": {
+      "mean_uncalibrated_mae": 1.2695960694356332,
+      "mean_20shot_mae": 0.8754519355727765,
+      "mean_change": -0.39414413386285757,
+      "change_split_range95": [
+        -0.4359310157220956,
+        -0.32498349847086055
+      ]
+    },
+    "bge_finetuned": {
+      "mean_uncalibrated_mae": 1.4236028676053278,
+      "mean_20shot_mae": 1.1904876214151257,
+      "mean_change": -0.23311524619020246,
+      "change_split_range95": [
+        -0.2847290176296931,
+        -0.05193490684920245
+      ]
+    }
+  },
+  "protocol": {
+    "baseline": "Paired comparisons on existing outer-test predictions; 2,000 group bootstrap draws.",
+    "pair_order": "Within the same outer fold; omit equal gold scores and count predicted ties as half. Macro-average traits. Resample item families and weight pair multiplicities.",
+    "fewshot": "200 independent random support draws with one labeled item per selected family. Exclude all 20 support families from each test. Only fit a median residual per trait. Percentiles describe sensitivity to support selection."
+  }
+}
