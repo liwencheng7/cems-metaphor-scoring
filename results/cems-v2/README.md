@@ -2,6 +2,10 @@
 
 We use five grouped outer folds, with nested training-side predictions for calibration and fusion. The evaluation covers 671 COGMED expressions and 356 Wang sentences, including 119 novel metaphors. MAE uses the original 1–5 and 1–7 scales, respectively.
 
+## Matched calibration follow-up
+
+[Qwen3-14B regression under matched isotonic calibration](qwen3-14b-matched-calibration/README.md) reports COGMED and Wang MAE, per-trait results, and paired intervals.
+
 ## Four-backbone comparison
 
 Each cell compares the model's own ordinal-expectation scorer with isotonic calibration to the same scorer in full CEMS. Confidence intervals for paired differences are available in the [machine-readable results](backbone_comparison.json).
