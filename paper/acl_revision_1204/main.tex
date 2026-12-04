@@ -1,0 +1,46 @@
+\documentclass[11pt]{article}
+\usepackage[preprint]{acl}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Microsoft YaHei}{\newfontfamily\hanfont{Microsoft YaHei}}{\newfontfamily\hanfont{Noto Sans CJK SC}}
+\newcommand{\han}[1]{{\hanfont #1}}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,graphicx,tabularx}
+\input{tables_generated}
+\input{rating_range_rows}
+\newcommand{\CEMS}{CEMS}
+
+\title{Estimating Human Ratings of Chinese Metaphor-Related Expressions with Textual Evidence and Rated Examples}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+\raggedbottom
+\maketitle
+
+\begin{abstract}
+Psycholinguistic experiments often need ratings for expressions that fall outside published collections. A passage can supply evidence for a figurative reading, but the rating a reader assigns also depends on how readers use the scale. We introduce CEMS, which predicts mean human ratings by combining these two sources of information. A language model identifies words relevant to the requested trait and scores the expression against rated examples. Two additional predictors use the ratings of similar expressions and the relationship between text and ratings learned across the collection. We evaluate CEMS on two Mandarin Chinese norming datasets. Comparisons with adaptations of AutoSCORE and RULERS test how well rubric-based scoring transfers to this task. We also hold the extracted evidence fixed and substitute two scoring backbones to test whether another model can use the same evidence.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/analysis}
+\input{sections/discussion}
+
+\clearpage
+\bibliography{references}
+
+\clearpage
+\appendix
+\makeatletter
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{10pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
+\setcounter{dbltopnumber}{3}
+\input{sections/appendix}
+
+\end{document}

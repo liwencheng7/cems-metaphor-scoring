@@ -1,0 +1,32 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dataset & Items & Groups & Scale & Traits ($D$) \\
+\midrule
+COGMED & 671 & 671 & 1--5 & 7 (sensory/affective) \\
+Wang & 356 & 120 & 1--7 & 3 (Fam, Mean, Met) \\
+\bottomrule
+\end{tabular}
+\caption{Chinese norming collections. Each group is assigned to one outer fold.}
+\label{tab:datasets}
+\end{table}
+
+\paragraph{Rating collections.}
+COGMED contains 671 olfactory and gustatory expressions rated on familiarity, meaningfulness, metaphoricity, valence, difficulty, imageability, and naturalness \citep{huang2024cogmed}. We retain the released scale direction for difficulty. Wang supplies familiarity, meaningfulness, and metaphoricity ratings for expressions in 120 lexical families \citep{wang2022normed}. We use the 356 expressions for which complete human means can be reconstructed. Evaluation uses the native rating units in Table~\ref{tab:datasets}.
+
+\paragraph{Adaptations of rubric-based scorers.}
+The external baseline comparisons use Qwen3-14B-AWQ, the same Chinese trait definitions, and the same five ordered examples for a given item, trait, and fold. The scoring instructions implement each method's particular judgment procedure. \emph{AutoSCORE-adapted} extracts a quotation and a rubric-relevant observation, records uncertainty, and passes this information to a separate prompt that returns a continuous score \citep{wang2026autoscore}. \emph{RULERS-adapted} asks three fixed checklist questions per trait and returns the three decisions, an overall score, confidence, and a supporting quotation \citep{hong2026rulers}. We evaluate each method's direct score after trait-specific isotonic calibration. For RULERS we also evaluate a second calibration that uses the checklist features in polynomial Ridge regression and maps predictions to training quantiles (Appendix~\ref{app:repro}).
+
+\paragraph{Comparisons within CEMS.}
+The rubric-only LLM uses the digit expectation from the prompt containing the expression, rubric, and examples. Adding a validated evidence card changes that prompt and its score distribution. To test the contribution of each source, we evaluate both prompts with and without the two additional rating-based predictors. All four configurations receive the same type of output calibration. We also evaluate supervised BGE on its own and vary the neighbor branch, gate, residual correction, and output calibration within the full system.
+
+\paragraph{Changing the scoring backbone.}
+We also evaluate Llama-3.1-8B-Instruct and Mistral-7B-Instruct-v0.3 in BF16, using each model's native chat template. The extractor remains Qwen3-14B-AWQ. Both scorers receive the same cached cards, anchors, and folds as Qwen, and use their own rubric-only scores on abstentions. We reuse the neighbor and supervised encoder predictions and fit the fusion, residual correction, and calibration for each scorer on its outer training split. The three matched conditions are rubric-only scoring, fusion using that score, and fusion using the evidence-guided score.
+
+\paragraph{Evaluation.}
+Mean absolute error (MAE) measures the distance between predicted and observed human means. We calculate error separately for each trait and average across traits, giving each trait equal weight. We report root mean squared error (RMSE) to reflect larger misses, Spearman correlation to measure rank agreement, and quadratic weighted kappa (QWK) after rounding to native response levels. Paired differences in MAE use the same held-out items for both systems. We estimate 95\% intervals by resampling material groups 2,000 times, preserving dependence among expressions from the same Wang family.

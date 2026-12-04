@@ -1,0 +1,42 @@
+\section{Method}
+\label{sec:method}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/framework.pdf}
+  \caption{CEMS predicts ratings for \han{市场嗅潮流} (\emph{the market sniffs trends}). For metaphoricity, the LLM uses the two highlighted spans and rated examples. The three branches yield estimates of 3.35, 2.70, and 3.00. Their fusion, cross-trait correction, and output calibration give 3.05 on the five-point scale. The right panel shows the corresponding estimates for all seven traits.}
+  \label{fig:framework}
+\end{figure*}
+
+Let $x_i$ be an expression and $y_{id}$ the mean rating that participants assigned it on trait $d$. For each new expression we estimate a vector of these means from a bank of rated training expressions. We fit all predictors on a common five-point scale. For Wang, we transform a seven-point rating $y$ to $1+\frac{2}{3}(y-1)$ and return predictions to the original scale for evaluation.
+
+\subsection{What the words can tell us about a trait}
+\label{sec:typed_evidence}
+The extractor receives the expression and one trait definition. It proposes an evidence type, one or two quotations, and a brief account of how the quoted words bear on the judgment. For metaphoricity it can propose a literal reading, a figurative reading, or both. A figurative or mixed reading requires two distinct spans. For \han{市场嗅潮流}, the record identifies \han{市场} and \han{嗅潮流}. For imageability, a single sensory description can supply a relevant cue. Familiarity depends on a reader's prior exposure, so the extractor abstains for this trait across all items.
+
+Validation connects each record to the source expression. Required quotations must occur verbatim. When two spans are required, they must remain distinct after normalization. We also check for copied instructions and empty or repetitive explanations (Appendix~\ref{app:repro}). If the checks fail or generation is incomplete, the scorer uses its ordinary rubric prompt. A validated quotation can still support more than one reading. The scoring stage determines what rating to give the expression in light of the criterion and examples.
+
+\subsection{From an interpretation to a score}
+\label{sec:ordinal_branch}
+Each prompt presents the expression, the trait definition, and five rated training examples retrieved by character 1--2-gram TF--IDF similarity. Accepted evidence appears alongside these inputs. When the extractor abstains, the prompt still asks for a score. The distinction matters for familiarity, where rated examples can locate an item on the response scale even when the extractor supplies no quotation.
+
+The scorer predicts one digit from 1 to 5. For trait $d$, let $p_{idj}$ be its probability of digit $j$, normalized over the five candidates. We use the expectation $q_{id}=\sum_j j p_{idj}$ as a continuous estimate. Two items with the same most likely response can receive different scores if the remaining probability mass falls on opposite sides of that response. Entropy $H_{id}=-\sum_j p_{idj}\log p_{idj}$ summarizes this uncertainty for fusion.
+
+\subsection{What the rating bank contributes}
+\label{sec:fusion_calibration}
+The bank provides two direct estimates in addition to the prompt examples. A frozen BGE-small encoder retrieves the five nearest training expressions by cosine similarity \citep{xiao2024cpack}. Their similarity-weighted mean rating yields $k_{id}$. A supervised BGE-large encoder trained jointly across traits gives $e_{id}$. The first estimate depends on a small neighborhood. The second uses the relationship between wording and ratings learned across the outer training set.
+
+A neighbor estimate has different evidential value when several close matches agree and when the available neighbors are distant or disagree. For each trait we therefore allow the neighbor weight to depend on mean neighbor similarity, the spread of neighbor ratings, and the language model's entropy. With these three standardized features in $\mathbf z_{id}$ and the branch scores in $\mathbf x_{id}=(q_{id},k_{id},e_{id})$, the fused prediction is
+\begin{equation}
+\begin{aligned}
+\mathbf w_{id}&=\operatorname{softmax}(0,a_{kd}+\mathbf u_d^\top\mathbf z_{id},a_{ed}),\\
+f_{id}&=\mathbf w_{id}^{\top}\mathbf x_{id}+b_d .
+\end{aligned}
+\end{equation}
+The weights sum to one. The fitted intercept allows a trait-specific offset.
+
+The final two steps address different sources of error. A Ridge model estimates the residual $y_{id}-f_{id}$ from the three branch predictions for the other traits of the same expression. We add that estimate to $f_{id}$ and clip the result to $[1,5]$. An isotonic regression then maps this scalar to the training population's mean ratings for the trait. This last map preserves the ordering of its input up to ties.
+
+\subsection{Fitting on held-out training predictions}
+\label{sec:protocol}
+We reserve one of five outer folds for testing in turn. Within each outer training set, the remaining four folds supply predictions for fitting the ensemble. A training item's own fold is excluded from its anchor and neighbor pools. We fit fusion weights, residual models, and isotonic maps on the training side and apply them to the outer test items. All members of a Wang lexical family stay together, so a test sentence cannot retrieve a rated variant from its own family.

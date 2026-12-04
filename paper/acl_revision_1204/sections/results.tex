@@ -1,0 +1,88 @@
+\section{Main Results}
+\label{sec:results}
+
+\begin{table*}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.3pt}
+\begin{tabular}{@{}lcccc|cccc@{}}
+\toprule
+& \multicolumn{4}{c|}{COGMED ($n{=}671$, 1--5 scale)}
+& \multicolumn{4}{c}{Wang ($n{=}356$, 1--7 scale)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Method (\texttt{Qwen3-14B-AWQ} for LLMs) & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho \uparrow$ & QWK $\uparrow$ & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho \uparrow$ & QWK $\uparrow$ \\
+\midrule
+\ExternalBaselineRows
+\bottomrule
+\end{tabular}
+\caption{Prediction on held-out expressions, in native rating units. LLM scorers share a checkpoint, folds, trait definitions, and rated anchors. Stars denote paired MAE differences favoring CEMS whose 95\% intervals exclude zero. Bold marks the best value for each metric and dataset.}
+\label{tab:main_external}
+\end{table*}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/per_trait_delta_mae.pdf}
+  \caption{Change in trait MAE from each calibrated baseline to CEMS. Negative differences favor CEMS. The two panels use the native rating scales of their respective collections.}
+  \label{fig:delta_mae}
+\end{figure*}
+
+\subsection{Predicting the ratings of new expressions}
+\label{sec:external_comparison}
+
+CEMS gives the closest estimates of human means on both collections (Table~\ref{tab:main_external}). AutoSCORE is the strongest adapted rubric-based scorer by MAE. On COGMED it misses the human mean by $0.291$ points on average, compared with $0.254$ for CEMS. On Wang the corresponding errors are $0.610$ and $0.529$. The paired differences favor CEMS on both collections (95\% intervals $[-0.049,-0.025]$ and $[-0.123,-0.039]$). CEMS also improves on both RULERS adaptations in MAE and RMSE. With direct-score isotonic calibration, the RULERS MAEs are $0.308$ and $0.627$. Appendix Table~\ref{tab:intervals} gives the paired comparisons.
+
+A supervised encoder sets a demanding reference for this task. Raw BGE already has lower MAE on COGMED than either adapted rubric-based scorer. Calibrated BGE does the same on Wang. CEMS lowers MAE relative to both encoder baselines on both collections. The choice of metric matters for the interpretation. Raw BGE has slightly higher rounded agreement on COGMED (QWK $0.610$ versus $0.599$), while CEMS estimates the original continuous means more accurately.
+
+Figure~\ref{fig:delta_mae} breaks down that average. On COGMED, CEMS reduces MAE on every trait relative to the three calibrated comparison methods shown. On Wang, metaphoricity provides the clearest example of why the choice of reference matters. CEMS lowers MAE by $0.184$ relative to AutoSCORE and by $0.211$ relative to the direct RULERS adaptation. The calibrated encoder alone already scores this trait well ($0.360$ MAE, versus $0.371$ for CEMS). Against that encoder, the clearest Wang gain comes from meaningfulness, where CEMS reduces error by $0.097$.
+
+\subsection{Does the evidence help a different scorer?}
+\label{sec:backbones}
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrc@{}}
+\toprule
+Scoring backbone & Dataset & Rubric LLM & Fusion w/o card & Full CEMS & $\Delta$MAE & Paired 95\% CI\\
+\midrule
+Qwen3-14B-AWQ & COGMED & 0.3837 & 0.2579 & \textbf{0.2542} & $-0.0038$ & $[-0.0078, +0.0004]$ \\
+ & Wang & 0.8536 & 0.5330 & \textbf{0.5294} & $-0.0036$ & $[-0.0176, +0.0105]$ \\
+\midrule
+Llama-3.1-8B-Instruct & COGMED & 0.4027 & 0.2679 & \textbf{0.2629} & $-0.0049$ & $[-0.0079, -0.0019]$ \\
+ & Wang & 1.0561 & 0.5414 & \textbf{0.5334} & $-0.0080$ & $[-0.0173, +0.0007]$ \\
+\midrule
+Mistral-7B-Instruct-v0.3 & COGMED & 0.4067 & 0.2645 & \textbf{0.2585} & $-0.0059$ & $[-0.0107, -0.0010]$ \\
+ & Wang & 1.2023 & 0.5410 & \textbf{0.5209} & $-0.0201$ & $[-0.0404, -0.0039]$ \\
+\bottomrule
+\end{tabular}
+\caption{Three scoring backbones use the same Qwen-extracted evidence cards. All configurations receive scorer-specific isotonic output calibration. Bold marks the lowest MAE in each row. Differences are full CEMS minus fusion without the card, computed before rounding.}
+\label{tab:scorers}
+\end{table*}
+
+An evidence card describes a reading of the expression in words. Can a second language model use that reading to place the expression on the human rating scale? Table~\ref{tab:scorers} holds the extractor fixed and changes the model that scores each trait. Within each row, the two fusion configurations use the same human-rating predictors. Their difference measures the contribution of providing the card to that scorer and refitting the downstream ensemble.
+
+Adding the cards lowers held-out MAE in all four comparisons with the two additional scorers. Three paired intervals exclude zero. On Wang, Mistral shows the largest reduction, from $0.5410$ to $0.5209$; Llama improves from $0.5414$ to $0.5334$, with the upper confidence bound just above zero ($+0.0007$). The original Qwen scorer also gives lower point estimates with the cards on both datasets, with both intervals spanning zero. The direction of the effect thus carries across scoring models, although its magnitude and precision depend on the scorer and collection.
+
+\subsection{Where the gain comes from with Qwen}
+\label{sec:ablations}
+\begin{table*}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.0pt}
+\begin{tabular}{@{}lcccc|cccc@{}}
+\toprule
+& \multicolumn{4}{c|}{COGMED ($n{=}671$, 1--5 scale)}
+& \multicolumn{4}{c}{Wang ($n{=}356$, 1--7 scale)} \\
+\cmidrule(lr){2-5}\cmidrule(l){6-9}
+Configuration & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho \uparrow$ & QWK $\uparrow$ & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho \uparrow$ & QWK $\uparrow$ \\
+\midrule
+\AblationRows
+\bottomrule
+\end{tabular}
+\caption{Qwen3-14B-AWQ component comparisons. The first panel varies textual evidence and human-rating fusion independently. The second compares the fusion and calibration steps with the full system. Bold marks the best value in each panel, including ties at the displayed precision.}
+\label{tab:ablations}
+\end{table*}
+
+Access to the rating bank accounts for most of the reduction in average error (Table~\ref{tab:ablations}). With a rubric-only language model, adding the neighbor and encoder predictions reduces MAE from $0.384$ to $0.258$ on COGMED and from $0.854$ to $0.533$ on Wang. This comparison holds the scoring prompt fixed. It shows how much information remains in the collection after five rated examples have already been supplied in context.
+
+Textual evidence has its clearest effect on the language-model branch itself. Adding evidence lowers its MAE to $0.367$ on COGMED and $0.775$ on Wang. In particular, metaphoricity error falls by $0.181$ and $0.220$, respectively. Once the two rating-based predictors are also available, the additional macro reduction is about $0.004$ on each dataset. The paired intervals include zero. The trait-level comparison still identifies gains on COGMED metaphoricity ($0.289$ to $0.267$) and naturalness ($0.285$ to $0.274$). These comparisons explain why a stronger evidence-guided LLM can improve particular judgments even when its average contribution after fusion is small.
+
+The collections also differ in how their scores benefit from adjustment. In COGMED, adding neighbors to fixed fusion lowers MAE from $0.273$ to $0.264$, and allowing item-dependent weights lowers it further to $0.258$. In Wang, fixed fusion and fusion without neighbors are close ($0.536$ and $0.537$). Gating alone gives $0.540$. Cross-trait correction brings this down to $0.529$ with the same output calibration (paired 95\% interval for the difference $[-0.019,-0.001]$). Calibrating the corrected output reduces Wang MAE from $0.555$ to $0.529$ while rank correlation changes from $0.752$ to $0.742$. On COGMED the calibration step has little effect on MAE, and RMSE is slightly lower before calibration.

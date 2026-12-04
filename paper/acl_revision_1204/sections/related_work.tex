@@ -1,0 +1,11 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Ratings of metaphor-related expressions.}
+Psycholinguistic norming studies characterize experimental materials through the judgments of multiple readers. COGMED records sensory, affective, and linguistic properties of Chinese expressions \citep{huang2024cogmed}. Wang's collection places related sentences in lexical families, making it possible to evaluate generalization to a different set of lexical items \citep{wang2022normed}. Recent work examines language-model judgments of bilingual semantic properties, ratings of metaphors across languages, and sensitivity to topic--vehicle relations \citep{peng2025multilingualnorms,mangiaterra2025gptnorms,pissani2026llmnorms}. We use a collection in two roles. Its rated items supervise the predictor, and its held-out items supply the human means against which we measure error.
+
+\paragraph{Scoring with explicit criteria.}
+Automated essay scoring (AES) decomposes a judgment into traits with distinct criteria \citep{do2024arts,lee2024mts,eltanbouly2025trates}. AutoSCORE applies a related principle in educational assessment by extracting rubric-relevant observations before scoring \citep{wang2026autoscore}. Beyond educational assessment, RULERS pairs fixed checklists with evidence and calibration \citep{hong2026rulers}. We adapt these two approaches to the target rating definitions. Both receive rated examples, giving them access to the scale used by the participants. Their outputs provide a direct comparison for a system that also retrieves neighbor ratings and learns a multi-trait predictor.
+
+\paragraph{Continuous estimates from language models.}
+G-Eval uses probabilities over ordered response options to obtain a continuous score \citep{liu-etal-2023-g}. LLM-Rubric learns a mapping from model responses to human judgments \citep{hashemi2024llmrubric}. Both ideas matter here. Probability assigned to adjacent responses carries information about a reader mean between those responses. Training ratings then establish how the model's numerical predictions correspond to the population scale. We examine that correspondence both for a single scoring model and after combining several predictors.

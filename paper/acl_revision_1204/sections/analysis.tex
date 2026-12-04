@@ -1,0 +1,47 @@
+\section{Interpreting the Evidence Used for Scoring}
+\label{sec:analysis}
+\label{sec:diagnostics}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/evidence_ablation_diagnostics.pdf}
+  \caption{\textbf{(a) Per-trait $\Delta\mathrm{MAE}$ from typed evidence} standalone (\textit{Evid.+Iso} $-$ \textit{Rubric+Iso}) and fused (\textit{Full CEMS} $-$ \textit{Rubric+Fus}). \textbf{(b) Paired 95\% bootstrap $\Delta\mathrm{MAE}$ CIs} for Full CEMS across external baselines and internal ablations.}
+  \label{fig:ev_diag}
+\end{figure*}
+
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.4pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Data & Trait & Grounded & Trunc. & Ungrd. & Abst. & Rate & Constraint \\
+\midrule
+\AuditRows
+\bottomrule
+\end{tabular}%
+}
+\caption{Typed evidence grounding and abstention audit across COGMED ($n{=}671$) and Wang ($n{=}356$). Observable traits achieve $96.1\%$--$99.7\%$ deterministic grounding; \textit{Familiarity} abstains deterministically on $100\%$ of items.}
+\label{tab:audit}
+\end{table}
+
+\subsection{Which expressions benefit from fusion?}
+The macro error in Table~\ref{tab:main_external} gives each trait the same weight. A researcher screening materials encounters the predictions in a different order: first an expression, then its profile of ratings. A large improvement on a handful of expressions could lower macro MAE even if the typical profile changed little. To see how widely the gains are distributed, we average absolute error across traits for each held-out expression and compare the resulting profile errors item by item.
+
+CEMS yields a closer profile than AutoSCORE on 421 of 671 COGMED expressions (63\%) and 201 of 356 Wang expressions (56\%). Against RULERS with isotonic calibration the counts are 434 and 209, respectively. The median reduction in profile error against AutoSCORE is $0.029$ on COGMED and $0.035$ on Wang. Thus the advantage appears on a majority of items in both collections, with a larger reduction in the mean than in the median on Wang. Each count describes the observed test items. The uncertainty estimates in Appendix Table~\ref{tab:intervals} account for the family structure in Wang.
+
+The difference is largest among expressions with high human ratings. In the upper quarter of Wang ratings, CEMS gives $0.466$ MAE versus $0.725$ for AutoSCORE, while AutoSCORE has a small advantage in the middle band. Appendix~\ref{app:ranges} gives the full range comparison and the errors on whole rating profiles. These diagnostics and the examples below use Qwen as the scorer.
+
+\subsection{What counts as evidence for a rating?}
+\label{sec:audit}
+For a rating to be inspectable, a reader needs to know what the scorer actually saw. Table~\ref{tab:audit} counts the items for which a trait-specific record passed the structural and quotation checks. Among traits eligible for extraction, the checks accepted 3,981 of 4,026 item--trait records on COGMED and 692 of 712 on Wang. Most remaining records were truncated. Those items were scored using the rubric and examples. Familiarity took that route by design on every item. The coverage figures quantify how often the scorer received evidence whose words could be traced to the expression. They leave the interpretation of those words open to inspection.
+
+The same record follows an expression across the three scoring backbones. For a figurative or mixed reading, a reader can inspect both spans alongside the proposed relation. When extraction abstains, each scorer instead uses its own rubric-only prediction for that expression and trait. This makes the contrast in Table~\ref{tab:scorers} interpretable. The models share a decision about which items receive evidence, but each model determines how the supplied evidence affects its score.
+
+\subsection{How the three estimates behave on individual items}
+\label{sec:cases}
+For \han{市场嗅潮流}, the expression in Figure~\ref{fig:framework}, the extractor pairs \han{市场} (\emph{market}) with \han{嗅潮流} (\emph{sniffs trends}). The human mean for metaphoricity is $3.20$. Supplying the record moves the calibrated language-model score from $2.58$ to $3.11$. The complete prediction is $3.05$, compared with $2.57$ for AutoSCORE and $2.72$ for RULERS. Here the quoted contrast helps place the expression near the middle of the scale. The example also distinguishes the raw digit expectation of $3.35$ in the architecture diagram from the calibrated single-branch estimate used for comparisons.
+
+A grounded span can also support a reading that receives little weight from the human raters. For \han{这种服装是盔甲} (\emph{this clothing is armor}), the extractor assigns a figurative reading to the pairing of clothing and armor. Readers give the expression a low mean metaphoricity of $1.79$ on the seven-point scale. The calibrated evidence-guided LLM predicts $3.34$, whereas the supervised encoder predicts $1.45$ and the full system predicts $1.47$. Another item shows the reverse tradeoff. For \han{婚外情是胡椒} (\emph{an extramarital affair is pepper}), the human mean is $6.28$. The evidence-guided LLM predicts $5.56$, closer than the ensemble's $5.15$. Appendix Table~\ref{tab:cases} gives the corresponding baseline scores. Together these cases illustrate why evidence quality and final prediction error are distinct questions.
+
+Figure~\ref{fig:ev_diag}a places the examples in the context of all held-out items. In COGMED, supplying evidence increases standalone LLM error on difficulty, valence, and imageability by $0.018$--$0.030$. The corresponding changes after fusion are smaller. Across traits, the strongest single-branch improvement concerns metaphoricity, the dimension for which a figurative reading requires an explicit pair of spans. Each paired contrast compares the complete prompts for that trait. Isolating the contribution of the two-span requirement would require varying that requirement separately.

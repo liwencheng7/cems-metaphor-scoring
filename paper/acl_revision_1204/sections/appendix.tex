@@ -1,0 +1,107 @@
+\section{Implementation, Schemas, and Baselines}
+\label{app:repro}
+
+\paragraph{Typed evidence schemas and deterministic validator.}
+All typed cue extraction prompts receive only $x_i$, the target trait name, cue label definitions, and per-label guidance (no gold labels or training anchors), decoded with \texttt{temperature=0}, \texttt{max\_tokens=256}, thinking mode disabled, and JSON schema constraints enforcing \texttt{minLength=1, maxLength=14} spans and \texttt{minLength=4, maxLength=38} findings. For \textit{Metaphoricity}, an \texttt{anyOf} schema mandates \texttt{second\_span} whenever \texttt{label} $\in \{\texttt{figurative}, \texttt{mixed}\}$. Deterministic verification requires: (1)~all spans appear verbatim in $x_i$; (2)~when $\mathrm{len}(\tilde{x}_i){>}12$, \texttt{span} does not copy the full text; (3)~$\tilde{s}^{(1)} \neq \tilde{s}^{(2)}$ after NFKC alphanumeric normalization; and (4)~the finding is non-boilerplate and does not copy the rubric or input.
+
+\paragraph{Locked RULERS checklists and calibration.}
+Each RULERS call evaluates three fixed Chinese yes/partial/no items ($0/1/2$): \textit{Familiarity} (common pattern alignment, conventional word combination, overall recognizability); \textit{Meaningfulness} (local semantic coherence, global interpretability, ambiguity resolution cues); \textit{Metaphoricity} (non-literal word senses, literal--global conflict, interpretable cross-domain link); \textit{Valence} (local polarity cues, global sentiment, contextual modulation); \textit{Difficulty} (lexical burden, combinatorial burden, global inference burden anchored to training examples); \textit{Imageability} (concrete sensory cues, mental image evocation, clarity); and \textit{Naturalness} (collocation naturalness, syntactic conformity, global fluency). RULERS + Ridge Quantile fits a standardized degree-2 polynomial \texttt{Ridge} ($\alpha{=}2.5$) over $[s_{id}, c_{id}, d_{id1}, d_{id2}, d_{id3}, v_{id}, q^{\mathrm{inv}}_{id}]_{d=1}^D$ per outer fold, followed by empirical quantile interpolation against training-split gold scores.
+
+\paragraph{Fusion, encoder, and compute.}
+\texttt{BGE-large-zh-v1.5} fine-tunes jointly over all $D$ traits (max length $128$, batch size $16$, Smooth L1 $\beta{=}0.3$, AdamW $\mathrm{lr}{=}2{\times}10^{-5}$ / $2{\times}10^{-3}$). Stage~1 gating uses L-BFGS-B ($L_2{=}0.005$, smoothed MAE $\sqrt{r^2+0.03^2}$) over inner OOF $[q_{id}, k_{id}, e_{id}]$ modulated by $[\bar{s}_i, \sigma_{id}, H_{id}]$; Stage~2 fits per-trait \texttt{Ridge} ($\alpha{=}100$) over all other base traits; Stage~3 fits out-of-bounds-clipped \texttt{IsotonicRegression} per outer fold. Across COGMED ($94{,}611$ SQLite records) and Wang ($21{,}716$ records), explicit \texttt{logprob\_token\_ids} fallback triggered only $14/23{,}485$ rubric and $6/23{,}485$ evidence calls on COGMED, and $6/5{,}340$ rubric and $1/5{,}340$ evidence calls on Wang.
+
+\section{Full Paired Bootstrap Intervals}
+\label{app:intervals}
+
+Table~\ref{tab:intervals} reports paired contrasts comparing Full CEMS against adapted rubric-based baselines, text encoders, and internal mechanism ablations via 2{,}000 material-group bootstrap resamples.
+
+\begin{table*}[t!]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Contrast (Full CEMS minus reference) & COGMED $\Delta\mathrm{MAE}\downarrow$ [95\% CI] & COGMED $\Delta\mathrm{RMSE}\downarrow$ & Wang $\Delta\mathrm{MAE}\downarrow$ [95\% CI] & Wang $\Delta\mathrm{RMSE}\downarrow$ \\
+\midrule
+\AppendixIntervalRows
+\bottomrule
+\end{tabular}
+\caption{Full paired regression error differences (Full CEMS minus reference) with 2{,}000-draw 95\% group-bootstrap confidence intervals. Negative values favor Full CEMS.}
+\label{tab:intervals}
+\end{table*}
+
+\section{Per-Trait MAE Breakdown and Case Studies}
+\label{app:traits}
+
+Tables~\ref{tab:cogmed_traits} and~\ref{tab:wang_traits} break down held-out MAE by trait across all systems, and Table~\ref{tab:cases} presents five concrete held-out expressions alongside their extracted evidence records.
+
+\begin{table*}[t!]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+COGMED Trait & Rubric+Iso & Evid.+Iso & AutoSCORE+Iso & RULERS+Iso & Sup.\ BGE+Iso & Rubric+Fus & \textbf{Full CEMS} \\
+\midrule
+\AppendixCogmedTraitRows
+\bottomrule
+\end{tabular}
+\caption{Per-trait held-out MAE on COGMED ($n{=}671$, 1--5 scale). Bold marks the lowest MAE per trait.}
+\label{tab:cogmed_traits}
+\end{table*}
+
+\begin{table*}[t!]
+\centering\scriptsize
+\setlength{\tabcolsep}{4.4pt}
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Wang Trait & Rubric+Iso & Evid.+Iso & AutoSCORE+Iso & RULERS+Iso & Sup.\ BGE+Iso & Rubric+Fus & \textbf{Full CEMS} \\
+\midrule
+\AppendixWangTraitRows
+\bottomrule
+\end{tabular}
+\caption{Per-trait held-out MAE on Wang ($n{=}356$, 1--7 scale). Bold marks the lowest MAE per trait.}
+\label{tab:wang_traits}
+\end{table*}
+
+\begin{table*}[t!]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabularx}{\textwidth}{@{}XlXrrrrr@{}}
+\toprule
+Expression (gloss) & Dataset / Trait & Extracted Typed Card & Gold & AutoSCORE & RULERS & BGE+Iso & \textbf{CEMS} \\
+\midrule
+\AppendixCaseRows
+\bottomrule
+\end{tabularx}
+\caption{Held-out qualitative examples showing verified typed evidence cards and predictions. Bold marks the displayed prediction closest to the displayed human mean, including ties.}
+\label{tab:cases}
+\end{table*}
+
+\section{Rating Profiles and Accuracy Across the Scale}
+\label{app:ranges}
+\paragraph{Accuracy of the whole rating profile.}
+A researcher matching materials on several properties may have to discard an expression if even one of its ratings is far from the target. To examine this use case, we take the largest absolute error across traits for each expression. This gives a different reading of the predictions from the mean profile error above. An accurate valence estimate can offset a large difficulty error in the mean, whereas the maximum retains the size of that miss.
+
+The median of these item maxima is $0.482$ for CEMS on COGMED, compared with $0.565$ for AutoSCORE and $0.603$ for RULERS. On Wang the corresponding values are $0.759$, $0.846$, and $0.932$. For a more concrete reading of these numbers, consider an illustrative tolerance of half a response point in the original scale. CEMS places all seven COGMED ratings within this distance of their human means for 353 of 671 expressions, compared with 270 for AutoSCORE. On Wang, the counts are 90 of 356 for CEMS and 66 for AutoSCORE across three traits. These counts are useful for comparing predictors within a collection. The two collections differ both in scale range and in how many simultaneous conditions an expression has to satisfy.
+
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+&\multicolumn{3}{c}{COGMED (1--5)} & \multicolumn{3}{c}{Wang (1--7)}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Predictor & Lower & Middle & Upper & Lower & Middle & Upper\\
+\midrule
+\RangeRows
+\bottomrule
+\end{tabular}
+\caption{Held-out MAE by position of the human mean within each trait's training distribution. Lower and upper bands use the training quartiles. All four predictors receive per-trait isotonic output calibration. Bold marks the lowest error in each column.}
+\label{tab:range}
+\end{table*}
+
+\paragraph{Accuracy near the ends of the scale.}
+Stimulus selection often involves finding expressions with especially high or low ratings. An error of half a point has different consequences for selecting a high-metaphoricity item and for estimating the mean of a collection. We therefore ask where along a trait's rating distribution the aggregate gain arises. For each outer fold and trait, we calculate the lower and upper quartiles of the human means in the training set. We assign each held-out rating at or below the lower threshold to the lower band and each at or above the upper threshold to the upper band. The remaining ratings form the middle band. An expression can be high in familiarity and low in metaphoricity. We assign it separately on each trait, compute MAE within each trait and band, and then average across traits.
+
+Table~\ref{tab:range} shows a pattern shared by the two collections. AutoSCORE has the lowest error in the middle band, narrowly on COGMED ($0.217$ against $0.220$ for CEMS) and by $0.015$ on Wang. The larger differences occur among items rated high or low by participants. On COGMED, CEMS reduces upper-band error from $0.332$ to $0.279$ relative to AutoSCORE. On Wang, where the difference is larger in native units, upper-band error falls from $0.725$ to $0.466$. CEMS also has the lowest lower-band MAE among the four calibrated predictors on each collection.
+
+Signed errors help interpret these differences. In the Wang upper band, AutoSCORE underpredicts the human mean by $0.675$ points on average and CEMS by $0.354$. In the lower band, their predictions exceed the human means by $0.709$ and $0.603$ points, respectively. Fusion therefore attenuates the tendency to pull predictions toward the center, particularly for highly rated items in Wang. These bands describe the distribution of observed human ratings and are used only for retrospective evaluation. For an unrated expression, a researcher still needs participant judgments to confirm that a candidate meets a strict inclusion threshold.
+
